@@ -1,26 +1,259 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
+/*
+ * Kingstar Holdings — brand tokens ("Ledger & Meridian")
+ * RULE: brand values live here only. Never hardcode colors/fonts in components.
+ * Swap these for Kingstar's real palette/logo/fonts by editing this file alone.
+ */
 @theme inline {
+  /* Brand palette — generates bg / text / border color utilities */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-verdigris: var(--verdigris);
+  --color-paper: var(--paper);
+  --color-slate: var(--slate);
+  --color-brass: var(--brass);
+  --color-line: var(--line);
+  --color-white: var(--white);
+
+  /* Brand type scale → font-display / font-body / font-mono */
+  --font-display: var(--font-archivo), "Archivo", sans-serif;
+  --font-body: var(--font-plex-sans), "IBM Plex Sans", sans-serif;
+  --font-sans: var(--font-plex-sans), "IBM Plex Sans", sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", monospace;
+  --font-stat: var(--font-sora), "Sora", sans-serif;
+
+  /* Layout */
+  --spacing-maxw: var(--maxw);
+
+  /* shadcn semantic tokens (kept for primitives) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* === Kingstar brand values (edit these) === */
+  --ink: #0c1b2a;
+  --ink-2: #0a1622;
+  /* Brand teal, nudged ~2% darker (#2A7F73 → #277568) so verdigris *text* meets
+     WCAG AA (≥4.5:1) on white/paper. `.dark` lightens it for text on ink below.
+     TODO: when Kingstar's real brand teal replaces this, re-run the contrast
+     check (scratchpad/contrast.mjs) for both light and dark text. */
+  --verdigris: #277568;
+  --paper: #f4f6f8;
+  --slate: #43505e;
+  --brass: #b8862f;
+  --line: #d3dae0;
+  --white: #ffffff;
+
+  --radius: 7px;
+  --maxw: 1200px;
+
+  /* === shadcn semantic tokens, mapped onto the brand === */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+  --primary: var(--brass);
+  --primary-foreground: var(--white);
+  --secondary: var(--verdigris);
+  --secondary-foreground: var(--white);
+  --muted: #e9edf1;
+  --muted-foreground: var(--slate);
+  --accent: var(--verdigris);
+  --accent-foreground: var(--white);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--verdigris);
+  --chart-1: var(--verdigris);
+  --chart-2: var(--brass);
+  --chart-3: var(--ink);
+  --chart-4: var(--slate);
+  --chart-5: #7aa7a0;
+  --sidebar: var(--white);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--verdigris);
+  --sidebar-primary-foreground: var(--white);
+  --sidebar-accent: var(--paper);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--verdigris);
+}
+
+/*
+ * Dark sections (--ink bg / --paper text / verdigris + brass accents).
+ * Applied per-section via <Section tone="dark"> which sets .dark on the wrapper.
+ */
+.dark {
+  --background: var(--ink);
+  --foreground: var(--paper);
+  /* Lighter teal so verdigris text/eyebrows meet AA on the ink background. */
+  --verdigris: #3e9184;
+  --card: var(--ink-2);
+  --card-foreground: var(--paper);
+  --popover: var(--ink-2);
+  --popover-foreground: var(--paper);
+  --primary: var(--brass);
+  --primary-foreground: var(--ink);
+  --secondary: var(--verdigris);
+  --secondary-foreground: var(--white);
+  --muted: #16283a;
+  --muted-foreground: #9fb0bf;
+  --accent: var(--verdigris);
+  --accent-foreground: var(--white);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: color-mix(in oklch, var(--paper) 14%, transparent);
+  --input: color-mix(in oklch, var(--paper) 18%, transparent);
+  --ring: var(--verdigris);
+  --sidebar: var(--ink-2);
+  --sidebar-foreground: var(--paper);
+  --sidebar-primary: var(--verdigris);
+  --sidebar-primary-foreground: var(--white);
+  --sidebar-accent: var(--ink);
+  --sidebar-accent-foreground: var(--paper);
+  --sidebar-border: color-mix(in oklch, var(--paper) 14%, transparent);
+  --sidebar-ring: var(--verdigris);
+}
+
+/* Hero meridian animation (pure CSS — no JS bundle). Arcs use pathLength="1"
+   so a dash offset of 1 == the full path. Respects reduced-motion. */
+@keyframes ks-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ks-fade {
+  to { opacity: var(--ks-fade-to, 1); }
+}
+.ks-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ks-draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ks-fade {
+  opacity: 0;
+  animation: ks-fade 0.6s ease forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-arc { animation: none; stroke-dashoffset: 0; }
+  .ks-fade { animation: none; opacity: var(--ks-fade-to, 1); }
+}
+
+/* Meridian-globe motion (coverage panel + hero). Node rings breathe; a dotted
+   "signal" flows along each corridor arc. Transform/stroke only; paused for
+   reduced-motion. */
+@keyframes ks-node-pulse {
+  0% { transform: scale(0.7); opacity: 0.6; }
+  70% { transform: scale(2.3); opacity: 0; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+.ks-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ks-node-pulse 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes ks-flow {
+  to { stroke-dashoffset: -160; }
+}
+.ks-flow {
+  animation: ks-flow 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-node-pulse { animation: none; opacity: 0.4; }
+  .ks-flow { animation: none; }
+}
+
+/* Hero backdrop crossfade slideshow (4 slides, 28s cycle, ~1s crossfade).
+   Opacity-only so it stays cheap; reduced-motion pins the first frame. */
+@keyframes ks-slideshow {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  25% { opacity: 1; }
+  28% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.ks-slide {
+  opacity: 0;
+  animation: ks-slideshow 28s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-slide { animation: none; opacity: 0; }
+  .ks-slide:first-child { opacity: 1; }
+}
+
+/*
+ * Scroll reveal (see components/motion/reveal.tsx).
+ * The hidden start state is gated behind `scripting: enabled` so that with JS
+ * off — or if the component never mounts — content stays fully visible. It only
+ * hides (and animates back in) when JS is present AND motion is welcome.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, 16px));
+  }
+  [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+  html {
+    @apply font-body;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
 }
